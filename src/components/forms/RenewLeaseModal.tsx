@@ -105,7 +105,7 @@ const RenewLeaseModal: React.FC<RenewLeaseModalProps> = ({
     if (visible && lease) {
       const currentEndDate = parseDate(lease.end_date);
       const suggestedStartDate = currentEndDate ? currentEndDate.add(1, 'day') : dayjs();
-      const suggestedEndDate = suggestedStartDate.add(6, 'month');
+      const suggestedEndDate = suggestedStartDate.add(6, 'month').subtract(1, 'day');
 
       form.setFieldsValue({
         start_date: suggestedStartDate,
@@ -336,7 +336,6 @@ const RenewLeaseModal: React.FC<RenewLeaseModalProps> = ({
             >
               <InputNumber
                 min={1}
-                max={24}
                 style={{ width: '100%' }}
                 onChange={handleMonthsChange}
                 placeholder="e.g., 6"
@@ -408,80 +407,80 @@ const RenewLeaseModal: React.FC<RenewLeaseModalProps> = ({
             </Form.Item>
           </Col>
         </Row>
+
+        <Divider>Initial Payments (Optional)</Divider>
+
+        {payments.length > 0 && (
+          <Table
+            dataSource={payments}
+            columns={paymentColumns}
+            pagination={false}
+            size="small"
+            style={{ marginBottom: 16 }}
+          />
+        )}
+
+        {isAddingPayment && (
+          <div style={{ background: '#fafafa', border: '1px solid #f0f0f0', borderRadius: 8, padding: 16, marginBottom: 16 }}>
+            <Row gutter={12}>
+              <Col xs={24} sm={6}>
+                <Form.Item name="new_payment_category" label="Category" style={{ marginBottom: 8 }}>
+                  <Select placeholder="Select category">
+                    {PAYMENT_CATEGORIES.map(cat => (
+                      <Option key={cat.value} value={cat.value}>{cat.label}</Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              </Col>
+              <Col xs={24} sm={6}>
+                <Form.Item name="new_payment_amount" label="Amount" style={{ marginBottom: 8 }}>
+                  <InputNumber
+                    style={{ width: '100%' }}
+                    placeholder="Amount (optional)"
+                    min={0}
+                  />
+                </Form.Item>
+              </Col>
+              <Col xs={24} sm={6}>
+                <Form.Item name="new_payment_source" label="Payment Source" style={{ marginBottom: 8 }}>
+                  <Select placeholder="Source (optional)" allowClear>
+                    {PAYMENT_SOURCES.map(src => (
+                      <Option key={src.value} value={src.value}>{src.label}</Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              </Col>
+              <Col xs={24} sm={6}>
+                <Form.Item name="new_payment_date" label="Date" style={{ marginBottom: 8 }}>
+                  <DatePicker style={{ width: '100%' }} format="DD-MM-YYYY" placeholder="Date (optional)" />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Space>
+              <Button type="primary" size="small" onClick={handleAddPayment}>
+                Save
+              </Button>
+              <Button size="small" onClick={() => {
+                form.resetFields(['new_payment_category', 'new_payment_amount', 'new_payment_source', 'new_payment_date']);
+                setIsAddingPayment(false);
+              }}>
+                Cancel
+              </Button>
+            </Space>
+          </div>
+        )}
+
+        {!isAddingPayment && (
+          <Button
+            type="dashed"
+            icon={<PlusOutlined />}
+            onClick={() => setIsAddingPayment(true)}
+            style={{ width: '100%' }}
+          >
+            Add Payment
+          </Button>
+        )}
       </Form>
-
-      <Divider>Initial Payments (Optional)</Divider>
-
-      {payments.length > 0 && (
-        <Table
-          dataSource={payments}
-          columns={paymentColumns}
-          pagination={false}
-          size="small"
-          style={{ marginBottom: 16 }}
-        />
-      )}
-
-      {isAddingPayment && (
-        <div style={{ background: '#fafafa', border: '1px solid #f0f0f0', borderRadius: 8, padding: 16, marginBottom: 16 }}>
-          <Row gutter={12}>
-            <Col xs={24} sm={6}>
-              <Form.Item name="new_payment_category" label="Category" style={{ marginBottom: 8 }}>
-                <Select placeholder="Select category">
-                  {PAYMENT_CATEGORIES.map(cat => (
-                    <Option key={cat.value} value={cat.value}>{cat.label}</Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={6}>
-              <Form.Item name="new_payment_amount" label="Amount" style={{ marginBottom: 8 }}>
-                <InputNumber
-                  style={{ width: '100%' }}
-                  placeholder="Amount (optional)"
-                  min={0}
-                />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={6}>
-              <Form.Item name="new_payment_source" label="Payment Source" style={{ marginBottom: 8 }}>
-                <Select placeholder="Source (optional)" allowClear>
-                  {PAYMENT_SOURCES.map(src => (
-                    <Option key={src.value} value={src.value}>{src.label}</Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={6}>
-              <Form.Item name="new_payment_date" label="Date" style={{ marginBottom: 8 }}>
-                <DatePicker style={{ width: '100%' }} format="DD-MM-YYYY" placeholder="Date (optional)" />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Space>
-            <Button type="primary" size="small" onClick={handleAddPayment}>
-              Save
-            </Button>
-            <Button size="small" onClick={() => {
-              form.resetFields(['new_payment_category', 'new_payment_amount', 'new_payment_source', 'new_payment_date']);
-              setIsAddingPayment(false);
-            }}>
-              Cancel
-            </Button>
-          </Space>
-        </div>
-      )}
-
-      {!isAddingPayment && (
-        <Button
-          type="dashed"
-          icon={<PlusOutlined />}
-          onClick={() => setIsAddingPayment(true)}
-          style={{ width: '100%' }}
-        >
-          Add Payment
-        </Button>
-      )}
     </Modal>
   );
 };
