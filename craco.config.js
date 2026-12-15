@@ -14,4 +14,12 @@ module.exports = {
       return webpackConfig;
     },
   },
+  jest: {
+    configure: {
+      moduleNameMapper: {
+        // Jest 27 ignores package "exports", which antd 6 relies on
+        '^@rc-component/picker/(locale|generate)/(.*)$': '<rootDir>/node_modules/@rc-component/picker/lib/$1/$2',
+      },
+    },
+  },
 };
